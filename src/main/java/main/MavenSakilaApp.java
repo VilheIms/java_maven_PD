@@ -33,9 +33,8 @@ public class MavenSakilaApp extends Application {
     private ComboBox<String> tableSelector = new ComboBox<>();
     private List<String> currentColumns = new ArrayList<>();
     private List<String> databaseView = new ArrayList<>();
-
+    
     private Button btnSelect = new Button("Atlasīt (SELECT)");
-    private Button btnLimit = new Button("Limits (LIMIT)");
     private Button btnInsert = new Button("Pievienot (INSERT)");
     private Button btnUpdate = new Button("Atjaunināt (UPDATE)");
     private Button btnDelete = new Button("Dzēst (DELETE)");
@@ -71,7 +70,6 @@ public class MavenSakilaApp extends Application {
         tableSelector.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
             boolean isSeparator = (newVal == null || newVal.startsWith("---"));
             btnSelect.setDisable(isSeparator);
-            btnLimit.setDisable(isSeparator);
             btnInsert.setDisable(isSeparator);
             btnUpdate.setDisable(isSeparator);
             btnDelete.setDisable(isSeparator);
@@ -79,7 +77,7 @@ public class MavenSakilaApp extends Application {
 
         tableSelector.getSelectionModel().select(1);
 
-        HBox topBox = new HBox(10, new Label("Tabula/Skats:"), tableSelector, btnSelect, btnLimit);
+        HBox topBox = new HBox(10, new Label("Tabula/Skats:"), tableSelector, btnSelect);
         topBox.setPadding(new Insets(10));
         HBox bottomBox = new HBox(10, btnInsert, btnUpdate, btnDelete);
         VBox root = new VBox(10, topBox, table, bottomBox);
@@ -91,18 +89,6 @@ public class MavenSakilaApp extends Application {
         loadData();
     }
 
-    private void loadData() {
-        String selectedTable = tableSelector.getValue();
-        if (selectedTable == null || selectedTable.startsWith("---")) return;
-        try {
-            currentColumns = SelectOperation.populateTable(con, selectedTable, table);
-        } catch (Exception e) {
-            showAlert("Kļūda atlasot datus", e.getMessage());
-        }
-    }
-    
-
-    
     private void showAlert(String title, String msg) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(title);
@@ -110,6 +96,36 @@ public class MavenSakilaApp extends Application {
         alert.setContentText(msg);
         alert.showAndWait();
     }
+    
+    private void loadData() {
+    	
+        String selectedTable = tableSelector.getValue();
+        if (selectedTable == null || selectedTable.startsWith("---")) return;
+        
+        Alert dialog = new Alert(Alert.AlertType.ERROR);
+        dialog.setTitle("TABLE LIMIT");
+        dialog.getButtonTypes().setAll(ButtonType.OK, ButtonType.CANCEL);
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(20));
+
+            dialog.setHeaderText("Ievadi LIMIT tabulai:");
+
+        dialog.getDialogPane().setContent(grid);
+        Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+           
+        int userLimit = 12;
+        
+        try {
+            currentColumns = SelectOperation.populateTable(con, selectedTable, table, userLimit);
+        } catch (Exception e) {
+            showAlert("Kļūda atlasot datus", e.getMessage());
+        }
+    }
+    
+
 
     private void showInsertUpdateDialog(boolean isUpdate) {
         String tableName = tableSelector.getValue();
