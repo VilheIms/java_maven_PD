@@ -3,6 +3,7 @@ package main;
 import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.List;
+
 import atlantafx.base.theme.PrimerLight;
 import db.DatabaseConnection;
 import javafx.application.Application;
@@ -99,7 +100,13 @@ public class MavenSakilaApp extends Application {
     
     private void loadData() {
     	
+        
+        try {
         String selectedTable = tableSelector.getValue();
+        
+        List<String> activeColumns = new ArrayList<>();
+        List<TextField> textFields = new ArrayList<>();
+        
         if (selectedTable == null || selectedTable.startsWith("---")) return;
         
         Alert dialog = new Alert(Alert.AlertType.ERROR);
@@ -111,14 +118,49 @@ public class MavenSakilaApp extends Application {
         grid.setVgap(10);
         grid.setPadding(new Insets(20));
 
-            dialog.setHeaderText("Ievadi LIMIT tabulai:");
+        
+        int index = 0;
+        for (int i = 0; i < currentColumns.size(); i++) {
+            String colName = currentColumns.get(i);
+            activeColumns.add(colName);
+
+           
+            int columnGroup = index % 2; 
+            int row = index / 2;       
+            
+            int labelColumn = columnGroup * 2;
+            int fieldColumn = labelColumn + 1;
+
+            grid.add(new Label(colName + ":"), labelColumn, row);
+
+            TextField tf = new TextField();
+            textFields.add(tf);
+            grid.add(tf, fieldColumn, row);
+
+            index++;
+        }
+        
+        
+        dialog.setHeaderText("Ievadi LIMIT tabulai:");
 
         dialog.getDialogPane().setContent(grid);
         Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
-           
+        okButton.addEventFilter(ActionEvent.ACTION, event -> {
+            try {
+                List<String> values = new ArrayList<>();
+                for (int i = 0; i < textFields.size(); i++) {
+                    values.add(textFields.get(i).getText());
+                }
+            } catch (Exception e) {
+                showAlert("SQL kluda", e.getMessage());
+                event.consume();
+            }
+        });
+        
         int userLimit = 12;
         
-        try {
+        	dialog.showAndWait();
+        	
             currentColumns = SelectOperation.populateTable(con, selectedTable, table, userLimit);
         } catch (Exception e) {
             showAlert("Kļūda atlasot datus", e.getMessage());
