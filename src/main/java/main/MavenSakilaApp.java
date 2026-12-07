@@ -52,7 +52,7 @@ public class MavenSakilaApp extends Application {
         }
 
         tableSelector.getItems().add("--- Tabulas ---");
-        tableSelector.getItems().addAll("actor", "address", "store", "language");
+        tableSelector.getItems().addAll("actor", "film_actor", "store", "language");
 
         if (databaseView.isEmpty()) {
             tableSelector.getItems().add("--- NAV ATRASTS NEVIENS SKATS --");
@@ -150,7 +150,7 @@ public class MavenSakilaApp extends Application {
 
             TextField tf = new TextField();
             if (isUpdate && i == 0) {
-                tf.setPromptText("Ievadi esosu ID / Valsts kodu");
+                tf.setPromptText("Ievadi esosu ID");
             }
             textFields.add(tf);
             grid.add(tf, fieldColumn, row);
@@ -215,17 +215,9 @@ public class MavenSakilaApp extends Application {
         List<String> pkColumns = new ArrayList<>();
         List<TextField> textFields = new ArrayList<>();
 
-        boolean isCountryLanguage = "countrylanguage".equalsIgnoreCase(tableName);
-
-        if (isCountryLanguage) {
-            pkColumns.add(currentColumns.isEmpty() ? "CountryCode" : currentColumns.get(0));
-            pkColumns.add("Language");
-            dialog.setHeaderText("Ievadi valsts kodu un valodu lai dzestu:");
-        } else {
             String pkColumn = currentColumns.isEmpty() ? "ID" : currentColumns.get(0);
             pkColumns.add(pkColumn);
             dialog.setHeaderText("Ievadi " + pkColumn.toLowerCase() + " lai dzestu:");
-        }
 
         for (int i = 0; i < pkColumns.size(); i++) {
             String colName = pkColumns.get(i);
