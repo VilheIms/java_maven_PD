@@ -160,7 +160,7 @@ public class MavenSakilaApp extends Application {
         int userLimit = 12;
         
         	dialog.showAndWait();
-        	
+        	asd
             currentColumns = SelectOperation.populateTable(con, selectedTable, table, userLimit);
         } catch (Exception e) {
             showAlert("Kļūda atlasot datus", e.getMessage());
