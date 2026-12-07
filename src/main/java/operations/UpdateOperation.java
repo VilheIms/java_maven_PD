@@ -4,6 +4,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class UpdateOperation {
@@ -28,8 +30,8 @@ public class UpdateOperation {
         }
 
         try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
-            int paramIndex = 1;
-
+        	LocalDateTime date = LocalDateTime.now();  
+        	int paramIndex = 1;
             for (int i = pkCount; i < values.size(); i++) {
                 String value = values.get(i);
                 if (value == null || value.equalsIgnoreCase("null")) {
@@ -38,9 +40,14 @@ public class UpdateOperation {
                     ps.setString(paramIndex++, value);
                 }
             }
+            
+            
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            String formattedDateTime = date.format(formatter);
 
             for (int i = 0; i < pkCount; i++) {
                 ps.setString(paramIndex++, values.get(i));
+                ps.setObject(values.size()-1, formattedDateTime);
             }
 
             return ps.executeUpdate();

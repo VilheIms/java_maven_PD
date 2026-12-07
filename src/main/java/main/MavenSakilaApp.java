@@ -1,6 +1,7 @@
 package main;
 
 import java.sql.Connection;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import atlantafx.base.theme.PrimerLight;
@@ -33,7 +34,7 @@ public class MavenSakilaApp extends Application {
     private ComboBox<String> tableSelector = new ComboBox<>();
     private List<String> currentColumns = new ArrayList<>();
     private List<String> databaseView = new ArrayList<>();
-    private int rowLimit;
+   // private int rowLimit;
 
     private Button btnSelect = new Button("Atlasīt (SELECT)");
     private Button btnLimit = new Button("Limits (LIMIT)");
@@ -44,7 +45,7 @@ public class MavenSakilaApp extends Application {
     @Override
     public void start(Stage stage) {
         Application.setUserAgentStylesheet(new PrimerLight().getUserAgentStylesheet());
-        
+
         try {
             con = DatabaseConnection.getConnection();
             databaseView = operations.ViewManager.getDatabaseViews(con);
@@ -206,7 +207,6 @@ public class MavenSakilaApp extends Application {
             return;
         }
 
-        loadData();
 
         Alert dialog = new Alert(Alert.AlertType.INFORMATION);
         dialog.setTitle(isUpdate ? "Update " + tableName : "INSERT " + tableName);
@@ -280,6 +280,7 @@ public class MavenSakilaApp extends Application {
         });
 
         dialog.showAndWait();
+        loadData();
     }
 
     private void performDelete() {
