@@ -9,8 +9,7 @@ import java.util.List;
 public class UpdateOperation {
 
     public static int updateRecord(Connection con, String tableName, List<String> columns, List<String> values) throws SQLException {
-        boolean isCompositeKey = tableName.equalsIgnoreCase("countrylanguage");
-        int pkCount = isCompositeKey ? 2 : 1;
+        int pkCount =  1;
 
         StringBuilder sql = new StringBuilder("UPDATE ").append(tableName).append(" SET ");
         for (int i = pkCount; i < columns.size(); i++) {

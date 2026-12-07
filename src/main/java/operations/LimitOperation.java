@@ -1,4 +1,4 @@
-package operations;
+/*package operations;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -84,3 +84,4 @@ public class LimitOperation {
 		       type == Types.REAL;
 	}
 }
+*/
