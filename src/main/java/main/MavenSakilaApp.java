@@ -35,6 +35,7 @@ public class MavenSakilaApp extends Application {
     private List<String> databaseView = new ArrayList<>();
 
     private Button btnSelect = new Button("Atlasīt (SELECT)");
+    private Button btnLimit = new Button("Limits (LIMIT)");
     private Button btnInsert = new Button("Pievienot (INSERT)");
     private Button btnUpdate = new Button("Atjaunināt (UPDATE)");
     private Button btnDelete = new Button("Dzēst (DELETE)");
@@ -63,6 +64,7 @@ public class MavenSakilaApp extends Application {
         }
 
         btnSelect.setOnAction(e -> loadData());
+        btnLimit.setOnAction(e -> limitData());
         btnInsert.setOnAction(e -> showInsertUpdateDialog(false));
         btnUpdate.setOnAction(e -> showInsertUpdateDialog(true));
         btnDelete.setOnAction(e -> performDelete());
@@ -70,6 +72,7 @@ public class MavenSakilaApp extends Application {
         tableSelector.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
             boolean isSeparator = (newVal == null || newVal.startsWith("---"));
             btnSelect.setDisable(isSeparator);
+            btnLimit.setDisable(isSeparator);
             btnInsert.setDisable(isSeparator);
             btnUpdate.setDisable(isSeparator);
             btnDelete.setDisable(isSeparator);
@@ -77,7 +80,7 @@ public class MavenSakilaApp extends Application {
 
         tableSelector.getSelectionModel().select(1);
 
-        HBox topBox = new HBox(10, new Label("Tabula/Skats:"), tableSelector, btnSelect);
+        HBox topBox = new HBox(10, new Label("Tabula/Skats:"), tableSelector, btnSelect, btnLimit);
         topBox.setPadding(new Insets(10));
         HBox bottomBox = new HBox(10, btnInsert, btnUpdate, btnDelete);
         VBox root = new VBox(10, topBox, table, bottomBox);
@@ -98,7 +101,25 @@ public class MavenSakilaApp extends Application {
             showAlert("Kļūda atlasot datus", e.getMessage());
         }
     }
+    
+    
+    
+    
+    
+    
+    private void limitData() {
+    	String tableName = tableSelector.getValue();
+    	
+    	
+    	loadData();
+    }
 
+    
+    
+    
+    
+    
+    
     private void showAlert(String title, String msg) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(title);
