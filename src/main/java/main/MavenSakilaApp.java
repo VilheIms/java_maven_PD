@@ -33,6 +33,7 @@ public class MavenSakilaApp extends Application {
     private ComboBox<String> tableSelector = new ComboBox<>();
     private List<String> currentColumns = new ArrayList<>();
     private List<String> databaseView = new ArrayList<>();
+    private int rowLimit;
 
     private Button btnSelect = new Button("Atlasīt (SELECT)");
     private Button btnLimit = new Button("Limits (LIMIT)");
@@ -64,7 +65,7 @@ public class MavenSakilaApp extends Application {
         }
 
         btnSelect.setOnAction(e -> loadData());
-        btnLimit.setOnAction(e -> limitData());
+        //btnLimit.setOnAction(e -> limitData());
         btnInsert.setOnAction(e -> showInsertUpdateDialog(false));
         btnUpdate.setOnAction(e -> showInsertUpdateDialog(true));
         btnDelete.setOnAction(e -> performDelete());
@@ -107,13 +108,81 @@ public class MavenSakilaApp extends Application {
     
     
     
-    private void limitData() {
-    	String tableName = tableSelector.getValue();
-    	
-    	
-    	loadData();
-    }
+/*    private void limitData() {
+    	String selectedTable = tableSelector.getValue();
+    	if (selectedTable == null || selectedTable.startsWith("---")) return;
+        try {
+        	
+        	 Alert dialog = new Alert(Alert.AlertType.INFORMATION);
+             dialog.setTitle("Limit inserting");
+             dialog.getButtonTypes().setAll(ButtonType.OK, ButtonType.CANCEL);
+             dialog.setHeaderText("Ievadi limitu: ");
 
+             GridPane grid = new GridPane();
+             grid.setHgap(20);
+             grid.setVgap(10);
+             grid.setPadding(new Insets(20));
+
+             List<String> activeColumns = new ArrayList<>();
+             List<TextField> textFields = new ArrayList<>();
+
+             int index = 0;
+             for (int i = 0; i < currentColumns.size(); i++) {
+                 String colName = currentColumns.get(i);
+
+                 activeColumns.add(colName);
+
+                
+                 int columnGroup = index % 2; 
+                 int row = index / 2;       
+                 
+                 int labelColumn = columnGroup * 2;
+                 int fieldColumn = labelColumn + 1;
+
+                 grid.add(new Label(colName + ":"), labelColumn, row);
+
+                 TextField tf = new TextField();
+                 
+                 textFields.add(tf);
+                 grid.add(tf, fieldColumn, row);
+
+                 index++;
+             }
+
+             dialog.getDialogPane().setContent(grid);
+             Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+             okButton.addEventFilter(ActionEvent.ACTION, event -> {
+                 try {
+                     List<String> values = new ArrayList<>();
+                     for (int i = 0; i < textFields.size(); i++) {
+                         values.add(textFields.get(i).getText());
+                     }
+{
+                             String pkColumn = currentColumns.get(0);
+                             String pkValue = values.get(0);
+                             showAlert("Informacija", "Nepareizi ievadits limits!");
+                             event.consume();
+                         }
+{
+                         InsertOperation.insertRecord(con, tableName, activeColumns, values);
+                         showAlert("Veiksmigi!", "Jauns ieraksts ievietots!");
+                         loadData();
+                     }
+                 } catch (Exception e) {
+                     showAlert("SQL kluda", e.getMessage());
+                     event.consume();
+                 }
+             });
+
+             dialog.showAndWait();
+        	
+        	
+            currentColumns = SelectOperation.populateTable(con, selectedTable, table);
+        } catch (Exception e) {
+            showAlert("Kļūda atlasot datus", e.getMessage());
+        }
+}
+*/
     
     
     
