@@ -6,7 +6,7 @@ import java.sql.SQLException;
 
 public class DatabaseConnection {
 	private static final String URL = 
-									"jdbc:mysql://localhost:3307/world"
+									"jdbc:mysql://localhost:3307/sakila"
 									+"?useSSL=false"
 									+"&allowPublicKeyRetrieval=true"
 									+"&serverTimezone=Europe/Riga"

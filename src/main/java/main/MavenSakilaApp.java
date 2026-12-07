@@ -27,7 +27,7 @@ import operations.InsertOperation;
 import operations.SelectOperation;
 import operations.UpdateOperation;
 
-public class WorldDbApp extends Application {
+public class MavenSakilaApp extends Application {
     private Connection con;
     private TableView<ObservableList<String>> table = new TableView<>();
     private ComboBox<String> tableSelector = new ComboBox<>();
@@ -52,7 +52,7 @@ public class WorldDbApp extends Application {
         }
 
         tableSelector.getItems().add("--- Tabulas ---");
-        tableSelector.getItems().addAll("city", "country", "countrylanguage");
+        tableSelector.getItems().addAll("actor", "address", "store", "language");
 
         if (databaseView.isEmpty()) {
             tableSelector.getItems().add("--- NAV ATRASTS NEVIENS SKATS --");
@@ -83,7 +83,7 @@ public class WorldDbApp extends Application {
         VBox root = new VBox(10, topBox, table, bottomBox);
 
         stage.setScene(new Scene(root, 900, 600));
-        stage.setTitle("World DB APP");
+        stage.setTitle("SAKILA DB APP");
         stage.getIcons().add(new Image(getClass().getResourceAsStream("/icon.png.png")));
         stage.show();
         loadData();
