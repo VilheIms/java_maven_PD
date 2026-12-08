@@ -104,7 +104,6 @@ public class MavenSakilaApp extends Application {
         try {
         String selectedTable = tableSelector.getValue();
         
-        List<String> activeColumns = new ArrayList<>();
         List<TextField> textFields = new ArrayList<>();
         
         if (selectedTable == null || selectedTable.startsWith("---")) return;
@@ -118,46 +117,45 @@ public class MavenSakilaApp extends Application {
         grid.setVgap(10);
         grid.setPadding(new Insets(20));
 
-        
-        int index = 0;
-        for (int i = 0; i < currentColumns.size(); i++) {
-            String colName = currentColumns.get(i);
-            activeColumns.add(colName);
+        int[] userLimit = {1};
 
-           
-            int columnGroup = index % 2; 
-            int row = index / 2;       
-            
-            int labelColumn = columnGroup * 2;
-            int fieldColumn = labelColumn + 1;
+        Label userLimitValue = new Label(String.valueOf(userLimit[0]));
 
-            grid.add(new Label(colName + ":"), labelColumn, row);
+        grid.add(new Label("LIMIT:"), 0, 0);
 
-            TextField tf = new TextField();
-            textFields.add(tf);
-            grid.add(tf, fieldColumn, row);
+        TextField tf = new TextField();
+        textFields.add(tf);
+        grid.add(tf, 1, 1);
 
-            index++;
-        }
-        
-        
+        tf.textProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal.matches("\\d+")) {
+                userLimit[0] = Integer.parseInt(newVal);
+                userLimitValue.setText(String.valueOf(userLimit[0]));
+            }
+        });
+
+
+        tf.setOnAction(e -> {
+            userLimit[0] = Integer.parseInt(tf.getText());
+            userLimitValue.setText(String.valueOf(userLimit[0]));
+        });
+
+        String userLimitString = "Ievadi LIMIT";
         dialog.setHeaderText("Ievadi LIMIT tabulai:");
 
         dialog.getDialogPane().setContent(grid);
         Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
         okButton.addEventFilter(ActionEvent.ACTION, event -> {
             try {
-                List<String> values = new ArrayList<>();
-                for (int i = 0; i < textFields.size(); i++) {
-                    values.add(textFields.get(i).getText());
-                }
+                List<String> limitValue = new ArrayList<>();
+                limitValue.add(userLimitString);
             } catch (Exception e) {
                 showAlert("SQL kluda", e.getMessage());
                 event.consume();
             }
         });
         
-        int userLimit = 12;
+        
         
         	dialog.showAndWait();
 
