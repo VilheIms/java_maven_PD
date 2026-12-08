@@ -22,7 +22,7 @@ public class SelectOperation {
 		table.getItems().clear();
 		ObservableList<ObservableList<String>> data = FXCollections.observableArrayList();
 		
-		String sql = "SELECT * FROM " + tableName + " LIMIT " +userLimit[0];
+		String sql = "SELECT * FROM " + tableName + " WHERE " + whereValue + " ORDER BY " + orderBy + " LIMIT " +userLimit[0];
 		try (Statement st = con.createStatement();
 				ResultSet rs = st.executeQuery(sql)) {
 			ResultSetMetaData meta = rs.getMetaData();
