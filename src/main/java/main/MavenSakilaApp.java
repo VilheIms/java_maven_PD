@@ -40,7 +40,6 @@ public class MavenSakilaApp extends Application {
     private Button btnUpdate = new Button("Atjaunināt (UPDATE)");
     private Button btnDelete = new Button("Dzēst (DELETE)");
 
-    // Filter state stored on the main app
     private int userLimit = 10;
     private String whereValue = "";
     private String orderBy = "";
@@ -83,13 +82,11 @@ public class MavenSakilaApp extends Application {
 
         tableSelector.getSelectionModel().select(1);
 
-        // --- Filter controls on the main panel ---
         GridPane filterGrid = new GridPane();
         filterGrid.setHgap(10);
         filterGrid.setVgap(8);
         filterGrid.setPadding(new Insets(0, 10, 0, 10));
 
-        // LIMIT
         TextField tfLimit = new TextField();
         tfLimit.setPromptText("e.g. 10");
         Button btnSetLimit = new Button("Set LIMIT");
@@ -109,7 +106,6 @@ public class MavenSakilaApp extends Application {
             }
         });
 
-        // WHERE
         TextField tfWhere = new TextField();
         tfWhere.setPromptText("e.g. actor_id > 5");
         Button btnSetWhere = new Button("Set WHERE");
@@ -126,7 +122,6 @@ public class MavenSakilaApp extends Application {
             loadData();
         });
 
-        // ORDER BY
         TextField tfOrderBy = new TextField();
         tfOrderBy.setPromptText("e.g. actor_id DESC");
         Button btnSetOrderBy = new Button("Set ORDER BY");
