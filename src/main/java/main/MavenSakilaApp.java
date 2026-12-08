@@ -152,7 +152,8 @@ public class MavenSakilaApp extends Application {
 
         stage.setScene(new Scene(root, 900, 600));
         stage.setTitle("SAKILA DB APP");
-        stage.getIcons().add(new Image(getClass().getResourceAsStream("/icon.png.png")));
+        stage.getIcons().add(new Image(getClass().getResourceAsStream("/resources/icon.png")));
+
         stage.show();
         loadData();
     }
