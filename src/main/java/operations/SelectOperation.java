@@ -16,13 +16,21 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 
 public class SelectOperation {
-	public static List<String> populateTable(Connection con, String tableName, TableView<ObservableList<String>> table, int[] userLimit) throws SQLException {
+	public static List<String> populateTable(Connection con, String tableName, TableView<ObservableList<String>> table, int userLimit, String whereValue, String orderBy) throws SQLException {
 		List<String> columnNames = new ArrayList<>();
 		table.getColumns().clear();
 		table.getItems().clear();
 		ObservableList<ObservableList<String>> data = FXCollections.observableArrayList();
 		
-		String sql = "SELECT * FROM " + tableName + " WHERE " + whereValue + " ORDER BY " + orderBy + " LIMIT " +userLimit[0];
+		String sql = "SELECT * FROM " + tableName;
+		if (whereValue != null && !whereValue.trim().isEmpty()) {
+		    sql += " WHERE " + whereValue.trim();
+		}
+		if (orderBy != null && !orderBy.trim().isEmpty()) {
+		    sql += " ORDER BY " + orderBy.trim();
+		}
+		sql += " LIMIT " + userLimit;
+
 		try (Statement st = con.createStatement();
 				ResultSet rs = st.executeQuery(sql)) {
 			ResultSetMetaData meta = rs.getMetaData();

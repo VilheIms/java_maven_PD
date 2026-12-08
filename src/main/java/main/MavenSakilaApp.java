@@ -34,11 +34,16 @@ public class MavenSakilaApp extends Application {
     private ComboBox<String> tableSelector = new ComboBox<>();
     private List<String> currentColumns = new ArrayList<>();
     private List<String> databaseView = new ArrayList<>();
-    
+
     private Button btnSelect = new Button("Atlasīt (SELECT)");
     private Button btnInsert = new Button("Pievienot (INSERT)");
     private Button btnUpdate = new Button("Atjaunināt (UPDATE)");
     private Button btnDelete = new Button("Dzēst (DELETE)");
+
+    // Filter state stored on the main app
+    private int userLimit = 10;
+    private String whereValue = "";
+    private String orderBy = "";
 
     @Override
     public void start(Stage stage) {
@@ -78,10 +83,72 @@ public class MavenSakilaApp extends Application {
 
         tableSelector.getSelectionModel().select(1);
 
+        // --- Filter controls on the main panel ---
+        GridPane filterGrid = new GridPane();
+        filterGrid.setHgap(10);
+        filterGrid.setVgap(8);
+        filterGrid.setPadding(new Insets(0, 10, 0, 10));
+
+        // LIMIT
+        TextField tfLimit = new TextField();
+        tfLimit.setPromptText("e.g. 10");
+        Button btnSetLimit = new Button("Set LIMIT");
+        Label lblLimit = new Label(String.valueOf(userLimit));
+
+        filterGrid.add(new Label("LIMIT:"), 0, 0);
+        filterGrid.add(tfLimit, 1, 0);
+        filterGrid.add(btnSetLimit, 2, 0);
+        filterGrid.add(lblLimit, 3, 0);
+
+        btnSetLimit.setOnAction(e -> {
+            String val = tfLimit.getText().trim();
+            if (val.matches("\\d+")) {
+                userLimit = Integer.parseInt(val);
+                lblLimit.setText(String.valueOf(userLimit));
+                loadData();
+            }
+        });
+
+        // WHERE
+        TextField tfWhere = new TextField();
+        tfWhere.setPromptText("e.g. actor_id > 5");
+        Button btnSetWhere = new Button("Set WHERE");
+        Label lblWhere = new Label("None");
+
+        filterGrid.add(new Label("WHERE:"), 0, 1);
+        filterGrid.add(tfWhere, 1, 1);
+        filterGrid.add(btnSetWhere, 2, 1);
+        filterGrid.add(lblWhere, 3, 1);
+
+        btnSetWhere.setOnAction(e -> {
+            whereValue = tfWhere.getText().trim();
+            lblWhere.setText(whereValue.isEmpty() ? "None" : whereValue);
+            loadData();
+        });
+
+        // ORDER BY
+        TextField tfOrderBy = new TextField();
+        tfOrderBy.setPromptText("e.g. actor_id DESC");
+        Button btnSetOrderBy = new Button("Set ORDER BY");
+        Label lblOrderBy = new Label("None");
+
+        filterGrid.add(new Label("ORDER BY:"), 0, 2);
+        filterGrid.add(tfOrderBy, 1, 2);
+        filterGrid.add(btnSetOrderBy, 2, 2);
+        filterGrid.add(lblOrderBy, 3, 2);
+
+        btnSetOrderBy.setOnAction(e -> {
+            orderBy = tfOrderBy.getText().trim();
+            lblOrderBy.setText(orderBy.isEmpty() ? "None" : orderBy);
+            loadData();
+        });
+
         HBox topBox = new HBox(10, new Label("Tabula/Skats:"), tableSelector, btnSelect);
         topBox.setPadding(new Insets(10));
         HBox bottomBox = new HBox(10, btnInsert, btnUpdate, btnDelete);
-        VBox root = new VBox(10, topBox, table, bottomBox);
+        bottomBox.setPadding(new Insets(10));
+
+        VBox root = new VBox(10, topBox, filterGrid, table, bottomBox);
 
         stage.setScene(new Scene(root, 900, 600));
         stage.setTitle("SAKILA DB APP");
@@ -97,76 +164,20 @@ public class MavenSakilaApp extends Application {
         alert.setContentText(msg);
         alert.showAndWait();
     }
-    
+
     private void loadData() {
-    	
-        
         try {
-        String selectedTable = tableSelector.getValue();
-        
-        List<TextField> textFields = new ArrayList<>();
-        
-        if (selectedTable == null || selectedTable.startsWith("---")) return;
-        
-        Alert dialog = new Alert(Alert.AlertType.ERROR);
-        dialog.setTitle("TABLE LIMIT");
-        dialog.getButtonTypes().setAll(ButtonType.OK, ButtonType.CANCEL);
+            String selectedTable = tableSelector.getValue();
+            if (selectedTable == null || selectedTable.startsWith("---")) return;
 
-        GridPane grid = new GridPane();
-        grid.setHgap(10);
-        grid.setVgap(10);
-        grid.setPadding(new Insets(20));
-
-        int[] userLimit = {1};
-
-        Label userLimitValue = new Label(String.valueOf(userLimit[0]));
-
-        grid.add(new Label("LIMIT:"), 0, 0);
-
-        TextField tf = new TextField();
-        textFields.add(tf);
-        grid.add(tf, 1, 1);
-
-        tf.textProperty().addListener((obs, oldVal, newVal) -> {
-            if (newVal.matches("\\d+")) {
-                userLimit[0] = Integer.parseInt(newVal);
-                userLimitValue.setText(String.valueOf(userLimit[0]));
-            }
-        });
-
-
-        tf.setOnAction(e -> {
-            userLimit[0] = Integer.parseInt(tf.getText());
-            userLimitValue.setText(String.valueOf(userLimit[0]));
-        });
-
-        String userLimitString = "Ievadi LIMIT";
-        dialog.setHeaderText("Ievadi LIMIT tabulai:");
-
-        dialog.getDialogPane().setContent(grid);
-        Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
-        okButton.addEventFilter(ActionEvent.ACTION, event -> {
-            try {
-                List<String> limitValue = new ArrayList<>();
-                limitValue.add(userLimitString);
-            } catch (Exception e) {
-                showAlert("SQL kluda", e.getMessage());
-                event.consume();
-            }
-        });
-        
-        
-        
-        	dialog.showAndWait();
-
-            currentColumns = SelectOperation.populateTable(con, selectedTable, table, userLimit);
+            currentColumns = SelectOperation.populateTable(
+                con, selectedTable, table, userLimit, whereValue, orderBy
+            );
         } catch (Exception e) {
             showAlert("Kļūda atlasot datus", e.getMessage());
         }
     }
     
-
-
     private void showInsertUpdateDialog(boolean isUpdate) {
         String tableName = tableSelector.getValue();
         if (tableName == null || tableName.startsWith("---")) return;
