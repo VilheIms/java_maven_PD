@@ -1,5 +1,6 @@
 package main;
 
+import java.io.InputStream;
 import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.List;
@@ -167,8 +168,10 @@ public class MavenSakilaApp extends Application {
 
         stage.setScene(new Scene(root, 900, 600));
         stage.setTitle("SAKILA DB APP");
-        stage.getIcons().add(new Image(getClass().getResourceAsStream("/icon.png")));
-
+        InputStream iconStream = MavenSakilaApp.class.getClassLoader().getResourceAsStream("icon.png");
+        if (iconStream != null) {
+            stage.getIcons().add(new Image(iconStream));
+        }
         stage.show();
         loadData();
     }
