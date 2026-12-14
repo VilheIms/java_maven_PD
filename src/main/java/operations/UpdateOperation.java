@@ -8,7 +8,7 @@ import java.util.List;
 public class UpdateOperation {
 
     public static int updateRecord(Connection con, String tableName, List<String> columns, List<String> values) throws SQLException {
-        String sql = "UPDATE " +tableName+" SET " + String.join(" = ?", columns.subList(1, columns.size())) + " = ?, last_update = NOW()" + " WHERE " +columns.get(0) + " = ?";
+        String sql = "UPDATE " +tableName+" SET " + String.join(" = ?, ", columns.subList(1, columns.size())) + " = ?, last_update = NOW()" + " WHERE " +columns.get(0) + " = ?";
         
         try(PreparedStatement ps = con.prepareStatement(sql)){
         	int paramIndex = 1;

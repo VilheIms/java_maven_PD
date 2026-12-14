@@ -201,12 +201,24 @@ public class MavenSakilaApp extends Application {
         List<String> activeColumns = new ArrayList<>();
         List<TextField> textFields = new ArrayList<>();
 
+        String autoColumn = "";
+        if(!isUpdate) {
+        	try(java.sql.ResultSet rs = con.getMetaData().getColumns(con.getCatalog(), null, tableName, null)){
+        		while (rs.next()) {
+        			if("YES".equals(rs.getString("IS_AUTOINCREMENT"))) autoColumn = rs.getString("COLUMN_NAME");
+        		}
+        		} catch (java.sql.SQLException e) {
+        			showAlert("SQL kluda", e.getMessage());
+        			return;
+        		}
+        	}
+       
         int index = 0;
         
         
         for (int i = 0; i < currentColumns.size(); i++) {
             String colName = currentColumns.get(i);
-            if (!isUpdate && colName.equalsIgnoreCase("id")) {
+            if (colName.equalsIgnoreCase("last_update") || colName.equals(autoColumn)) {
                 continue;
             }
             activeColumns.add(colName);
@@ -246,7 +258,7 @@ public class MavenSakilaApp extends Application {
                 }
 
                 if (isUpdate) {
-                    int rowAffected = UpdateOperation.updateRecord(con, tableName, currentColumns, values);
+                    int rowAffected = UpdateOperation.updateRecord(con, tableName, activeColumns, values);
                     if (rowAffected > 0) {
                         showAlert("Veiksmigi", "Ieraksts tika atjauninats");
                         loadData();
