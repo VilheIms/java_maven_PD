@@ -143,6 +143,21 @@ public class MavenSakilaApp extends Application {
             loadData();
         });
 
+        tableSelector.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+        	if(newVal == null || newVal.startsWith("---")) return;
+        	
+        	userLimit = "10";
+        	whereValue = "";
+        	orderBy = "";
+        	tfLimit.clear();
+        	tfWhere.clear();
+        	tfOrderBy.clear();
+        	lblLimit.setText(userLimit);
+        	lblWhere.setText("None");
+        	lblOrderBy.setText("None");
+        	loadData();
+        });
+        
         HBox topBox = new HBox(10, new Label("Tabula/Skats:"), tableSelector, btnSelect);
         topBox.setPadding(new Insets(10));
         HBox bottomBox = new HBox(10, btnInsert, btnUpdate, btnDelete);
