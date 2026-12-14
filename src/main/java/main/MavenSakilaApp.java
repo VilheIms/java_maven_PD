@@ -44,6 +44,9 @@ public class MavenSakilaApp extends Application {
     private String whereValue = "";
     private String orderBy = "";
 
+    /**
+     *
+     */
     @Override
     public void start(Stage stage) {
         Application.setUserAgentStylesheet(new PrimerLight().getUserAgentStylesheet());
@@ -99,11 +102,11 @@ public class MavenSakilaApp extends Application {
 
         btnSetLimit.setOnAction(e -> {
             String val = tfLimit.getText().trim();
-            if (val.matches("\\d+")) {
-                userLimit = Integer.parseInt(val);
-                lblLimit.setText(String.valueOf(userLimit));
-                loadData();
+            if (val.matches("0+")) {
+                showAlert("Ievades datu kluda!", "LIMIT jabut vismaz 1!");
+                return;
             }
+            userLimit = new java.math.BigInteger(val).min(java.math.BigInteger.valueOf(Integer.MAX_VALUE)).intValue();
         });
 
         TextField tfWhere = new TextField();
