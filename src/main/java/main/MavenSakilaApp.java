@@ -169,6 +169,10 @@ public class MavenSakilaApp extends Application {
             currentColumns = SelectOperation.populateTable(
                 con, selectedTable, table, userLimit, whereValue, orderBy
             );
+            
+            
+            
+            
         } catch (Exception e) {
             showAlert("Kļūda atlasot datus", e.getMessage());
         }
@@ -198,6 +202,8 @@ public class MavenSakilaApp extends Application {
         List<TextField> textFields = new ArrayList<>();
 
         int index = 0;
+        
+        
         for (int i = 0; i < currentColumns.size(); i++) {
             String colName = currentColumns.get(i);
             if (!isUpdate && colName.equalsIgnoreCase("id")) {
@@ -230,7 +236,13 @@ public class MavenSakilaApp extends Application {
             try {
                 List<String> values = new ArrayList<>();
                 for (int i = 0; i < textFields.size(); i++) {
-                    values.add(textFields.get(i).getText());
+                    String value = textFields.get(i).getText().trim();
+                    if(value.isEmpty() || value.equalsIgnoreCase("null")) {
+                    	showAlert("Ievades datu kluda!", "Lauks +"+ activeColumns.get(i) +" ir obligats!");
+                    	event.consume();
+                    	return;
+                    }
+                    values.add(value);
                 }
 
                 if (isUpdate) {
