@@ -40,7 +40,7 @@ public class MavenSakilaApp extends Application {
     private Button btnUpdate = new Button("Atjaunināt (UPDATE)");
     private Button btnDelete = new Button("Dzēst (DELETE)");
 
-    private int userLimit = 10;
+    private String userLimit = "10";
     private String whereValue = "";
     private String orderBy = "";
 
@@ -93,7 +93,7 @@ public class MavenSakilaApp extends Application {
         TextField tfLimit = new TextField();
         tfLimit.setPromptText("e.g. 10");
         Button btnSetLimit = new Button("Set LIMIT");
-        Label lblLimit = new Label(String.valueOf(userLimit));
+        Label lblLimit = new Label(userLimit);
 
         filterGrid.add(new Label("LIMIT:"), 0, 0);
         filterGrid.add(tfLimit, 1, 0);
@@ -102,11 +102,13 @@ public class MavenSakilaApp extends Application {
 
         btnSetLimit.setOnAction(e -> {
             String val = tfLimit.getText().trim();
-            if (val.matches("0+")) {
-                showAlert("Ievades datu kluda!", "LIMIT jabut vismaz 1!");
+            if (!val.matches("(\\d+\\s*,\\s*)?0*[1-9]\\d*")) {
+                showAlert("Ievades datu kluda!", "LIMIT formats: 10 (parasts limits) vai 10,10 (range)!");
                 return;
             }
-            userLimit = new java.math.BigInteger(val).min(java.math.BigInteger.valueOf(Integer.MAX_VALUE)).intValue();
+            userLimit = val;
+            lblLimit.setText(userLimit);
+            loadData();
         });
 
         TextField tfWhere = new TextField();
